@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品管理 - 智慧商品信息管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f0f2f5;
+            padding: 24px;
+            color: #333;
+        }
+
+        /* 页面标题栏 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .btn-add {
+            padding: 8px 20px;
+            background: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #40a9ff;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+        }
+
+        /* 搜索框 */
+        .search-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .search-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-item label {
+            font-size: 13px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .form-item input,
+        .form-item select {
+            padding: 7px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 140px;
+            transition: all 0.3s;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus {
+            outline: none;
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+
+        .price-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-range input {
+            width: 100px;
+        }
+
+        .btn-search {
+            padding: 7px 20px;
+            background: #1890ff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            height: 34px;
+            transition: all 0.3s;
+        }
+
+        .btn-search:hover {
+            background: #40a9ff;
+        }
+
+        .btn-reset {
+            padding: 7px 20px;
+            background: white;
+            color: #666;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            height: 34px;
+            transition: all 0.3s;
+        }
+
+        .btn-reset:hover {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        /* 表格卡片 */
+        .table-card {
+            background: white;
+            border-radius: 8px;
+            padding: 0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #fafafa;
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 14px;
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        td {
+            padding: 14px 16px;
+            font-size: 14px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        tbody tr:hover {
+            background: #f5faff;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .price {
+            color: #f5222d;
+            font-weight: 600;
+        }
+
+        .category-tag {
+            display: inline-block;
+            padding: 2px 10px;
+            background: #e6f7ff;
+            color: #1890ff;
+            border-radius: 10px;
+            font-size: 12px;
+        }
+
+        /* 操作按钮 */
+        .btn-edit {
+            color: #1890ff;
+            text-decoration: none;
+            margin-right: 12px;
+            font-size: 13px;
+        }
+
+        .btn-edit:hover {
+            text-decoration: underline;
+        }
+
+        .btn-delete {
+            color: #ff4d4f;
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            text-decoration: underline;
+        }
+
+        /* 空数据 */
+        .empty-tip {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 14px;
+        }
+
+        /* 分页 */
+        .pagination-wrapper {
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .page-info {
+            color: #666;
+            font-size: 13px;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 4px;
+        }
+
+        .pagination a,
+        .pagination span {
+            display: inline-block;
+            padding: 5px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            text-decoration: none;
+            color: #333;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .pagination a:hover {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .pagination .current {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+
+        .pagination .disabled {
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .pagination .disabled:hover {
+            color: #ccc;
+            border-color: #d9d9d9;
+        }
+    </style>
+</head>
+<body>
+<!-- 页面标题栏 -->
+<div class="page-header">
+    <div class="page-title">商品管理</div>
+    <a th:href="@{/product/add}" class="btn-add" th:if="${isAdmin}">+ 新增商品</a>
+</div>
+
+<!-- 搜索框 -->
+<div class="search-card">
+    <form class="search-form" th:action="@{/product/list}" method="get">
+        <input type="hidden" name="pageNum" value="1">
+        <input type="hidden" name="pageSize" th:value="${pageInfo.pageSize}">
+
+        <div class="form-item">
+            <label>商品名称</label>
+            <input type="text" name="name" th:value="${name}" placeholder="请输入商品名称">
+        </div>
+
+        <div class="form-item">
+            <label>商品分类</label>
+            <select name="catId">
+                <option value="">全部分类</option>
+                <option th:each="c : ${categoryList}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${catId != null and catId == c.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="form-item">
+            <label>价格区间</label>
+            <div class="price-range">
+                <input type="number" name="minPrice" th:value="${minPrice}" placeholder="最低价" step="0.01">
+                <span style="color: #999;">-</span>
+                <input type="number" name="maxPrice" th:value="${maxPrice}" placeholder="最高价" step="0.01">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+            <button type="submit" class="btn-search">搜索</button>
+            <button type="reset" class="btn-reset" onclick="window.location.href='/product/list'">重置</button>
+        </div>
+    </form>
+</div>
+
+<!-- 表格 -->
+<div class="table-card">
+    <table>
+        <thead>
+        <tr>
+            <th style="width: 200px;">商品预览</th>
+            <th style="width: 80px;">ID</th>
+            <th style="width: 120px;">分类</th>
+            <th style="width: 120px;">价格</th>
+            <th>描述</th>
+            <th style="width: 120px;">上架日期</th>
+            <th style="width: 140px;" th:if="${isAdmin}">操作</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="product : ${pageInfo.list}">
+            <td>
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <!-- 图片区域：管理员可点击上传 -->
+                    <div th:if="${isAdmin}"
+                         style="position: relative; width: 60px; height: 60px; cursor: pointer; flex-shrink: 0;"
+                         th:attr="onclick=|triggerUpload(${product.id})|"
+                         th:title="'点击上传 ' + ${product.name} + ' 的图片'">
+                        <img th:if="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                             th:src="@{/goodsPic/} + ${product.photoUrl}"
+                             class="product-img"
+                             th:attr="data-pid=${product.id}"
+                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 2px solid #e5e7eb;">
+                        <div th:unless="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                             class="product-img-placeholder"
+                             th:attr="data-pid=${product.id}"
+                             style="width: 60px; height: 60px; background: #fafafa; border-radius: 6px;
+                                    display: flex; align-items: center; justify-content: center;
+                                    color: #bbb; font-size: 20px; border: 2px dashed #d9d9d9;">
+                            ＋
+                        </div>
+                        <!-- 悬浮上传图标 -->
+                        <div style="position: absolute; bottom: 0; right: 0;
+                                    width: 20px; height: 20px; background: #1890ff; border-radius: 50%;
+                                    display: flex; align-items: center; justify-content: center;
+                                    color: white; font-size: 12px; border: 2px solid white;">
+                            ↑
+                        </div>
+                    </div>
+                    <!-- 非管理员只看图片，不能上传 -->
+                    <th:block th:unless="${isAdmin}">
+                        <img th:if="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                             th:src="@{/goodsPic/} + ${product.photoUrl}"
+                             style="width: 60px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid #f0f0f0;">
+                        <div th:unless="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                             style="width: 60px; height: 60px; background: #f5f5f5; border-radius: 6px;
+                                    display: flex; align-items: center; justify-content: center;
+                                    color: #bbb; font-size: 12px; border: 1px solid #f0f0f0;">
+                            无图片
+                        </div>
+                    </th:block>
+                    <span th:text="${product.name}" style="font-weight: 500; color: #333;"></span>
+                </div>
+            </td>
+            <td th:text="${product.id}"></td>
+            <td>
+                <span class="category-tag" th:text="${product.categoryName}"></span>
+            </td>
+            <td class="price" th:text="'¥' + ${#numbers.formatDecimal(product.price, 1, 2)}"></td>
+            <td th:text="${product.descp}"></td>
+            <td th:text="${#dates.format(product.releaseDate, 'yyyy-MM-dd')}"></td>
+            <td th:if="${isAdmin}">
+                <a th:href="@{/product/edit/{id}(id=${product.id})}" class="btn-edit">编辑</a>
+                <a th:href="@{/product/delete/{id}(id=${product.id})}" class="btn-delete"
+                   onclick="return confirm('确定要删除这个商品吗？')">删除</a>
+            </td>
+        </tr>
+
+        <tr th:if="${#lists.isEmpty(pageInfo.list)}">
+            <td th:attr="colspan=${isAdmin} ? 7 : 6" class="empty-tip">暂无商品数据</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- 分页 -->
+    <div class="pagination-wrapper">
+        <div class="page-info">
+            共 <span th:text="${pageInfo.total}"></span> 条记录，
+            第 <span th:text="${pageInfo.pageNum}"></span> / <span th:text="${pageInfo.pages}"></span> 页
+        </div>
+        <div class="pagination">
+            <a th:if="${pageInfo.hasPreviousPage}"
+               th:href="@{/product/list(pageNum=${pageInfo.prePage}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+                上一页
+            </a>
+            <span class="disabled" th:unless="${pageInfo.hasPreviousPage}">上一页</span>
+
+            <span class="current" th:text="${pageInfo.pageNum}"></span>
+
+            <a th:if="${pageInfo.hasNextPage}"
+               th:href="@{/product/list(pageNum=${pageInfo.nextPage}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+                下一页
+            </a>
+            <span class="disabled" th:unless="${pageInfo.hasNextPage}">下一页</span>
+
+            <a th:href="@{/product/list(pageNum=1, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+                首页
+            </a>
+            <a th:href="@{/product/list(pageNum=${pageInfo.pages}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+                尾页
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 隐藏的文件选择器（用于列表页直接上传图片） -->
+<input type="file" id="hiddenFileInput" accept="image/*" style="display: none;">
+
+<script>
+    var currentUploadPid = null;
+
+    // 点击商品图片区域，触发文件选择
+    function triggerUpload(pid) {
+        currentUploadPid = pid;
+        document.getElementById('hiddenFileInput').click();
+    }
+
+    // 选择文件后自动上传
+    document.getElementById('hiddenFileInput').addEventListener('change', function() {
+        var file = this.files[0];
+        if (!file) return;
+
+        var formData = new FormData();
+        formData.append('photoFile', file);
+
+        fetch('/product/uploadImage/' + currentUploadPid, {
+            method: 'POST',
+            body: formData
+        })
+        .then(function(res) { return res.text(); })
+        .then(function(filename) {
+            if (filename !== 'fail') {
+                // 上传成功，直接更新页面上的图片（不刷新页面）
+                var img = document.querySelector('.product-img[data-pid="' + currentUploadPid + '"]');
+                var placeholder = document.querySelector('.product-img-placeholder[data-pid="' + currentUploadPid + '"]');
+
+                if (placeholder) {
+                    // 原来没有图片，把占位符替换成 img 标签
+                    var newImg = document.createElement('img');
+                    newImg.src = '/goodsPic/' + filename + '?t=' + new Date().getTime();
+                    newImg.setAttribute('data-pid', currentUploadPid);
+                    newImg.className = 'product-img';
+                    newImg.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:6px;border:2px solid #e5e7eb;';
+                    placeholder.parentNode.replaceChild(newImg, placeholder);
+                } else if (img) {
+                    // 已有图片，更新 src（加时间戳防缓存）
+                    img.src = '/goodsPic/' + filename + '?t=' + new Date().getTime();
+                }
+            } else {
+                alert('上传失败，请重试');
+            }
+        })
+        .catch(function() {
+            alert('上传失败，请检查网络');
+        });
+
+        // 清空 input，允许重复上传同一文件
+        this.value = '';
+    });
+</script>
+</body>
+</html>

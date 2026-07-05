@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>商品列表 - 智慧商品信息管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: white;
+            padding: 20px;
+            color: #1f2937;
+            line-height: 1.5;
+        }
+
+        /* 页面头部 */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .page-title::before {
+            content: "";
+            width: 4px;
+            height: 22px;
+            background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+            border-radius: 2px;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-primary::before {
+            content: "+";
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* 搜索筛选区 */
+        .filter-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 13px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 8px 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 160px;
+            transition: all 0.2s ease;
+            background: white;
+            color: #1f2937;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .price-range {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .price-range input {
+            width: 100px;
+        }
+
+        .price-range span {
+            color: #9ca3af;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-search {
+            padding: 8px 18px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            height: 36px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+        }
+
+        .btn-reset {
+            padding: 8px 18px;
+            background: white;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            height: 36px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-reset:hover {
+            color: #3b82f6;
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        /* 商品卡片网格 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-image .placeholder {
+            font-size: 48px;
+            color: #93c5fd;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .product-info {
+            padding: 14px;
+        }
+
+        .product-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1f2937;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            height: 40px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        .product-category {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #eff6ff;
+            color: #2563eb;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .product-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .product-price::before {
+            content: "¥";
+            font-size: 12px;
+            font-weight: 500;
+            margin-right: 2px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-decoration: none;
+        }
+
+        .action-btn.edit {
+            background: #eff6ff;
+            color: #3b82f6;
+        }
+
+        .action-btn.edit:hover {
+            background: #dbeafe;
+            transform: scale(1.1);
+        }
+
+        .action-btn.edit::before {
+            content: "✎";
+        }
+
+        .action-btn.delete {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+
+        .action-btn.delete:hover {
+            background: #fee2e2;
+            transform: scale(1.1);
+        }
+
+        .action-btn.delete::before {
+            content: "✕";
+        }
+
+        /* 空状态 */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* 分页 */
+        .pagination-wrapper {
+            background: white;
+            border-radius: 12px;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .page-info {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .page-info strong {
+            color: #374151;
+            font-weight: 600;
+        }
+
+        .pagination {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .pagination a,
+        .pagination span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 32px;
+            height: 32px;
+            padding: 0 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #374151;
+            font-size: 13px;
+            transition: all 0.2s ease;
+            background: white;
+        }
+
+        .pagination a:hover {
+            color: #3b82f6;
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+
+        .pagination .current {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border-color: transparent;
+            font-weight: 500;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .pagination .disabled {
+            color: #d1d5db;
+            cursor: not-allowed;
+            background: #f9fafb;
+        }
+
+        .pagination .disabled:hover {
+            color: #d1d5db;
+            border-color: #e5e7eb;
+            background: #f9fafb;
+        }
+    </style>
+</head>
+<body>
+<!-- 页面头部 -->
+<div class="page-header">
+    <div class="page-title">商品列表</div>
+    <a th:href="@{/product/add}" class="btn-primary" th:if="${isAdmin}">新增商品</a>
+</div>
+
+<!-- 搜索筛选区 -->
+<div class="filter-bar">
+    <form th:action="@{/product/list}" method="get" style="display: contents;">
+        <input type="hidden" name="pageNum" value="1">
+        <input type="hidden" name="pageSize" th:value="${pageInfo.pageSize}">
+
+        <div class="filter-group">
+            <label>商品名称</label>
+            <input type="text" name="name" th:value="${name}" placeholder="请输入商品名称">
+        </div>
+
+        <div class="filter-group">
+            <label>商品分类</label>
+            <select name="catId">
+                <option value="">全部分类</option>
+                <option th:each="c : ${categoryList}"
+                        th:value="${c.id}"
+                        th:text="${c.name}"
+                        th:selected="${catId != null and catId == c.id}">
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label>价格区间</label>
+            <div class="price-range">
+                <input type="number" name="minPrice" th:value="${minPrice}" placeholder="最低价" step="0.01">
+                <span>-</span>
+                <input type="number" name="maxPrice" th:value="${maxPrice}" placeholder="最高价" step="0.01">
+            </div>
+        </div>
+
+        <div class="filter-buttons">
+            <button type="submit" class="btn-search">搜索</button>
+            <button type="button" class="btn-reset" onclick="window.location.href='/product/list'">重置</button>
+        </div>
+    </form>
+</div>
+
+<!-- 商品卡片网格 -->
+<div class="product-grid">
+    <div class="product-card" th:each="product : ${pageInfo.list}">
+        <div class="product-image">
+            <img th:if="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                 th:src="@{/goodsPic/} + ${product.photoUrl}"
+                 th:alt="${product.name}"
+                 style="width: 100%; height: 100%; object-fit: cover;">
+            <div th:unless="${product.photoUrl != null and !product.photoUrl.isEmpty()}"
+                 class="placeholder" style="font-size: 48px; color: #93c5fd; display: flex;
+                        align-items: center; justify-content: center; height: 100%;">
+                📷
+            </div>
+        </div>
+        <div class="product-info">
+            <div class="product-name" th:text="${product.name}"></div>
+            <span class="product-category" th:text="${product.categoryName}"></span>
+            <div class="product-bottom">
+                <div class="product-price" th:text="${#numbers.formatDecimal(product.price, 1, 2)}"></div>
+                <div class="product-actions" th:if="${isAdmin}">
+                    <a th:href="@{/product/edit/{id}(id=${product.id})}" class="action-btn edit" title="编辑"></a>
+                    <a th:href="@{/product/delete/{id}(id=${product.id})}" class="action-btn delete" title="删除"
+                       onclick="return confirm('确定要删除这个商品吗？')"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty-state" th:if="${#lists.isEmpty(pageInfo.list)}">
+        <div class="empty-icon">📦</div>
+        <div class="empty-text">暂无商品数据</div>
+        <a th:href="@{/product/add}" class="btn-primary" th:if="${isAdmin}">去添加商品</a>
+    </div>
+</div>
+
+<!-- 分页 -->
+<div class="pagination-wrapper">
+    <div class="page-info">
+        共 <strong th:text="${pageInfo.total}"></strong> 件商品，
+        第 <strong th:text="${pageInfo.pageNum}"></strong> / <strong th:text="${pageInfo.pages}"></strong> 页
+    </div>
+    <div class="pagination">
+        <a th:if="${pageInfo.hasPreviousPage}"
+           th:href="@{/product/list(pageNum=${pageInfo.prePage}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+            上一页
+        </a>
+        <span class="disabled" th:unless="${pageInfo.hasPreviousPage}">上一页</span>
+
+        <span class="current" th:text="${pageInfo.pageNum}"></span>
+
+        <a th:if="${pageInfo.hasNextPage}"
+           th:href="@{/product/list(pageNum=${pageInfo.nextPage}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+            下一页
+        </a>
+        <span class="disabled" th:unless="${pageInfo.hasNextPage}">下一页</span>
+
+        <a th:href="@{/product/list(pageNum=1, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+            首页
+        </a>
+        <a th:href="@{/product/list(pageNum=${pageInfo.pages}, pageSize=${pageInfo.pageSize}, name=${name}, catId=${catId}, minPrice=${minPrice}, maxPrice=${maxPrice})}">
+            尾页
+        </a>
+    </div>
+</div>
+</body>
+</html>

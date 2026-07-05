@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧商品信息管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+        }
+
+        /* 顶部标题栏 */
+        .header {
+            height: 56px;
+            background: #001529;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .header .logo {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header .logo-icon {
+            width: 28px;
+            height: 28px;
+            background: #1890ff;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .header .user-info {
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header .username {
+            color: rgba(255,255,255,0.85);
+        }
+
+        .header .logout-btn {
+            color: rgba(255,255,255,0.65);
+            text-decoration: none;
+            padding: 4px 12px;
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .header .logout-btn:hover {
+            color: white;
+            border-color: rgba(255,255,255,0.6);
+        }
+
+        /* 主体布局 */
+        .main {
+            display: flex;
+            height: calc(100vh - 56px);
+        }
+
+        /* 左侧菜单 */
+        .sidebar {
+            width: 220px;
+            background: #001529;
+            padding-top: 8px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: rgba(255,255,255,0.65);
+            padding: 12px 24px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar a:hover {
+            color: white;
+            background: #1890ff;
+        }
+
+        .sidebar a.active {
+            color: white;
+            background: #1890ff;
+            border-left-color: white;
+        }
+
+        /* 右侧内容区 */
+        .content {
+            flex: 1;
+            background: #f0f2f5;
+            overflow: auto;
+        }
+
+        .content iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<!-- 顶部标题栏 -->
+<div class="header">
+    <div class="logo">
+        <div class="logo-icon">商</div>
+        <span>智慧商品信息管理系统</span>
+    </div>
+    <div class="user-info">
+        <span class="username">欢迎，<span th:text="${username}"></span></span>
+        <a th:href="@{/logout}" class="logout-btn">退出登录</a>
+    </div>
+</div>
+
+<!-- 主体布局 -->
+<div class="main">
+    <!-- 左侧导航菜单 -->
+    <div class="sidebar">
+        <a href="/welcome" target="mainFrame">首页欢迎</a>
+        <a href="/product/list" target="mainFrame">商品管理</a>
+        <a href="/category/list" target="mainFrame" th:if="${isAdmin}">分类管理</a>
+    </div>
+
+    <!-- 右侧内容区 -->
+    <div class="content">
+        <iframe name="mainFrame" src="/welcome"></iframe>
+    </div>
+</div>
+</body>
+</html>

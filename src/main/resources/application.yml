@@ -1,0 +1,5 @@
+spring:
+  profiles:
+    active: dev  # 切换环境：dev开发 / prd生产
+  thymeleaf:
+    cache: false

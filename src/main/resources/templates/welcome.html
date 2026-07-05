@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>欢迎使用</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .welcome-card {
+            background: white;
+            padding: 60px 80px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .welcome-card h2 {
+            color: #1f2937;
+            font-size: 28px;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .welcome-card .subtitle {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 32px;
+        }
+
+        .tech-stack {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+        }
+
+        .tech-tag {
+            padding: 6px 16px;
+            background: #f0f7ff;
+            color: #1890ff;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .footer {
+            padding-top: 24px;
+            border-top: 1px solid #f0f0f0;
+            color: #999;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+<div class="welcome-card">
+    <h2>欢迎使用智慧商品信息管理系统</h2>
+    <p class="subtitle">
+        基于 Spring Boot + MyBatis + Thymeleaf 开发<br>
+        实现商品信息的高效管理与智能缓存优化
+    </p>
+
+    <div class="tech-stack">
+        <span class="tech-tag">Spring Boot</span>
+        <span class="tech-tag">MyBatis</span>
+        <span class="tech-tag">Thymeleaf</span>
+        <span class="tech-tag">Spring Security</span>
+        <span class="tech-tag">Redis</span>
+        <span class="tech-tag">PageHelper</span>
+    </div>
+
+    <div class="footer">
+        JavaEE编程课程设计 · 桂林航天工业学院
+    </div>
+</div>
+</body>
+</html>

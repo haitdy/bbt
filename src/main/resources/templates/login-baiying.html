@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>登录 - 智慧商品信息管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f5f5;
+            padding: 40px;
+        }
+
+        /* 登录卡片容器 */
+        .login-container {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+
+        /* 左侧品牌区 */
+        .brand-side {
+            width: 55%;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            padding: 50px 45px;
+            color: white;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-side::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-desc {
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+            line-height: 1.8;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-features {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.6;
+        }
+
+        .feature-icon {
+            width: 16px;
+            height: 16px;
+            margin-top: 2px;
+            color: #3498db;
+            flex-shrink: 0;
+        }
+
+        .brand-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.5);
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand-footer .tag {
+            background: #e74c3c;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        /* 装饰图形 */
+        .deco-shape {
+            position: absolute;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        .deco-1 {
+            width: 100px;
+            height: 100px;
+            border: 2px solid white;
+            border-radius: 50%;
+            top: 80px;
+            right: 60px;
+        }
+
+        .deco-2 {
+            width: 60px;
+            height: 60px;
+            border: 2px solid white;
+            top: 150px;
+            right: 120px;
+            transform: rotate(45deg);
+        }
+
+        .deco-3 {
+            width: 40px;
+            height: 40px;
+            border: 2px solid white;
+            border-radius: 50%;
+            top: 200px;
+            right: 80px;
+        }
+
+        /* 右侧登录区 */
+        .login-side {
+            width: 45%;
+            background: white;
+            padding: 50px 40px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .login-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .login-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .register-link {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .register-link a {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* 登录失败提示 */
+        .login-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            padding: 10px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            font-size: 14px;
+            color: #1f2937;
+            background: white;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .remember-me {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #6b7280;
+            cursor: pointer;
+        }
+
+        .sms-login {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .sms-login:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 10px;
+            background: #f57c00;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn:hover {
+            background: #e67300;
+        }
+
+        .login-btn:active {
+            background: #cc6600;
+        }
+
+        .forgot-password {
+            text-align: center;
+            font-size: 13px;
+            margin-bottom: 24px;
+        }
+
+        .forgot-password a {
+            color: #6b7280;
+            text-decoration: none;
+        }
+
+        .forgot-password a:hover {
+            color: #3b82f6;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin-bottom: 16px;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #e5e7eb;
+        }
+
+        .divider span {
+            padding: 0 16px;
+        }
+
+        .other-login {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .other-login-item {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .other-login-item:hover {
+            background: #e5e7eb;
+            transform: scale(1.1);
+        }
+
+        /* 测试账号 */
+        .test-accounts {
+            margin-top: auto;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 4px;
+            border: 1px dashed #e5e7eb;
+        }
+
+        .test-title {
+            font-size: 12px;
+            color: #9ca3af;
+            margin-bottom: 8px;
+        }
+
+        .account-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 4px;
+        }
+
+        .account-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .account-role {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        /* 底部版权 */
+        .copyright {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #9ca3af;
+            font-size: 12px;
+            display: flex;
+            gap: 16px;
+        }
+
+        .copyright a {
+            color: #9ca3af;
+            text-decoration: none;
+        }
+
+        .copyright a:hover {
+            color: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <!-- 左侧品牌区 -->
+    <div class="brand-side">
+        <!-- 装饰图形 -->
+        <div class="deco-shape deco-1"></div>
+        <div class="deco-shape deco-2"></div>
+        <div class="deco-shape deco-3"></div>
+
+        <div class="logo">
+            <div class="logo-icon">商</div>
+            <div class="logo-text">智慧商品</div>
+        </div>
+
+        <h2 class="brand-title">智慧商品信息管理系统</h2>
+
+        <p class="brand-desc">
+            为企业提供高效的商品全生命周期管理服务，
+            帮助企业提升运营效率、降低管理成本。
+        </p>
+
+        <div class="brand-features">
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>多条件组合搜索，快速定位商品</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>Redis 双重缓存，高性能体验</span>
+            </div>
+            <div class="feature-item">
+                <span class="feature-icon">✓</span>
+                <span>权限分级管理，数据安全可靠</span>
+            </div>
+        </div>
+
+        <div class="brand-footer">
+            <span class="tag">课程设计</span>
+            <span>桂林航天工业学院 · JavaEE</span>
+        </div>
+    </div>
+
+    <!-- 右侧登录区 -->
+    <div class="login-side">
+        <div class="login-header">
+            <div class="login-title">登录</div>
+            <div class="register-link">
+                没有账号？<a href="#">点此注册</a>
+            </div>
+        </div>
+
+        <!-- 登录失败提示 -->
+        <div class="login-error" th:if="${param.error}">
+            <span>⚠</span>
+            <span>用户名或密码错误，请重新输入</span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <div class="form-group">
+                <input type="text" name="username" class="form-input" placeholder="账号" required autofocus>
+            </div>
+
+            <div class="form-group">
+                <input type="password" name="password" class="form-input" placeholder="请输入密码" required>
+            </div>
+
+            <div class="form-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember">
+                    <span>记住我</span>
+                </label>
+                <a href="#" class="sms-login">短信验证码登录</a>
+            </div>
+
+            <button type="submit" class="login-btn">登录</button>
+        </form>
+
+        <div class="forgot-password">
+            <a href="#">已有账号，忘记密码？</a>
+        </div>
+
+        <div class="divider">
+            <span>其他方式登录</span>
+        </div>
+
+        <div class="other-login">
+            <div class="other-login-item" title="微信">
+                <span>微</span>
+            </div>
+            <div class="other-login-item" title="QQ">
+                <span>Q</span>
+            </div>
+            <div class="other-login-item" title="微博">
+                <span>微</span>
+            </div>
+            <div class="other-login-item" title="GitHub">
+                <span>Git</span>
+            </div>
+            <div class="other-login-item" title="钉钉">
+                <span>...</span>
+            </div>
+        </div>
+
+        <!-- 测试账号 -->
+        <div class="test-accounts">
+            <div class="test-title">测试账号</div>
+            <div class="account-row">
+                <span class="account-role">管理员</span>
+                <span>admin / 123456</span>
+            </div>
+            <div class="account-row">
+                <span class="account-role">普通用户</span>
+                <span>bob / 123456</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="copyright">
+    <span>© 智慧商品信息管理系统</span>
+    <a href="#">关于我们</a>
+    <a href="#">使用条款</a>
+    <a href="#">帮助文档</a>
+</div>
+</body>
+</html>
